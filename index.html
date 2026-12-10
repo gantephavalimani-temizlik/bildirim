@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaziantep Havalimanı - Temizlik Değerlendirme</title>
+  <style>
+    :root {
+      --navy: #0B2447;
+      --teal: #00A896;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+    .container { width: 100%; max-width: 460px; background: var(--card); border-radius: 20px; box-shadow: 0 10px 25px rgba(11,36,71,0.1); overflow: hidden; }
+    .header { background: var(--navy); color: #fff; padding: 20px; text-align: center; border-bottom: 4px solid var(--teal); }
+    .header .sub { font-size: 11px; letter-spacing: 0.8px; color: #7DD3FC; font-weight: 700; text-transform: uppercase; }
+    .header h1 { font-size: 20px; margin: 4px 0; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.12); color: #FDE047; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-top: 6px; }
+    .content { padding: 22px 18px; }
+    .question { text-align: center; margin-bottom: 18px; }
+    .question h2 { font-size: 18px; color: var(--navy); }
+    .question p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .rating-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+    .rate-btn { border: 2px solid var(--border); background: #F8FAFC; border-radius: 14px; padding: 12px 4px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+    .rate-btn .num { display: block; font-size: 20px; font-weight: 800; }
+    .rate-btn .lbl { display: block; font-size: 10px; font-weight: 700; margin-top: 4px; }
+    .rate-btn[data-val="1"] { color: #EF4444; }
+    .rate-btn[data-val="2"] { color: #F97316; }
+    .rate-btn[data-val="3"] { color: #D97706; }
+    .rate-btn[data-val="4"] { color: #16A34A; }
+    .rate-btn[data-val="5"] { color: #059669; }
+    .rate-btn.active { transform: translateY(-2px); color: #fff !important; border-color: transparent; }
+    .rate-btn.active[data-val="1"] { background: #EF4444; }
+    .rate-btn.active[data-val="2"] { background: #F97316; }
+    .rate-btn.active[data-val="3"] { background: #F59E0B; }
+    .rate-btn.active[data-val="4"] { background: #22C55E; }
+    .rate-btn.active[data-val="5"] { background: #10B981; }
+    .issues-box { display: none; margin-bottom: 18px; animation: fadeIn 0.2s ease; }
+    .issues-box.show { display: block; }
+    .issues-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1.5px solid var(--border); background: #fff; padding: 8px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600; color: var(--text); }
+    .chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+    textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; resize: vertical; min-height: 70px; margin-top: 12px; }
+    .submit-btn { width: 100%; background: var(--teal); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .submit-btn:disabled { background: #94A3B8; cursor: not-allowed; }
+    .status-box { text-align: center; padding: 28px 16px; display: none; }
+    .status-box.show { display: block; }
+    .status-box .icon { font-size: 46px; margin-bottom: 10px; }
+    .status-box h3 { font-size: 19px; color: var(--navy); margin-bottom: 6px; }
+    .status-box p { font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .footer { text-align: center; font-size: 11px; color: var(--muted); padding: 12px; border-top: 1px solid var(--border); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="sub">T.C. UAB • DHMİ GENEL MÜDÜRLÜĞÜ</div>
+      <h1>✈️ Gaziantep Havalimanı</h1>
+      <div class="badge" id="areaBadge">Alan: WC-01</div>
+    </div>
+
+    <div class="content" id="formSection">
+      <div class="question">
+        <h2>Temizliğimizi Puanlayın</h2>
+        <p>Rate our cleanliness (1 = Çok Kötü, 5 = Mükemmel)</p>
+      </div>
+
+      <div class="rating-grid" id="ratingGrid">
+        <button type="button" class="rate-btn" data-val="1"><span class="num">1</span><span class="lbl">Çok Kötü</span></button>
+        <button type="button" class="rate-btn" data-val="2"><span class="num">2</span><span class="lbl">Kötü</span></button>
+        <button type="button" class="rate-btn" data-val="3"><span class="num">3</span><span class="lbl">Orta</span></button>
+        <button type="button" class="rate-btn" data-val="4"><span class="num">4</span><span class="lbl">İyi</span></button>
+        <button type="button" class="rate-btn" data-val="5"><span class="num">5</span><span class="lbl">Mükemmel</span></button>
+      </div>
+
+      <div class="issues-box" id="issuesBox">
+        <div class="issues-title">Varsa eksik veya sorunu seçin / Select issue (Opsiyonel):</div>
+        <div class="chips" id="chipsContainer">
+          <div class="chip" data-issue="Sabun / Kağıt Eksik">🧼 Sabun / Kağıt Eksik</div>
+          <div class="chip" data-issue="Zemin Islak / Kirli">💧 Zemin Islak / Kirli</div>
+          <div class="chip" data-issue="Kötü Koku">🌬️ Kötü Koku</div>
+          <div class="chip" data-issue="Çöp Kovası Dolu">🗑️ Çöp Dolu</div>
+          <div class="chip" data-issue="Teknik Arıza">🔧 Teknik Arıza</div>
+        </div>
+        <textarea id="noteInput" placeholder="Eklemek istediğiniz kısa not..."></textarea>
+      </div>
+
+      <button type="button" class="submit-btn" id="submitBtn" disabled>Değerlendirmeyi Gönder</button>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      <div class="icon" id="statusIcon">✅</div>
+      <h3 id="statusTitle">Teşekkür Ederiz!</h3>
+      <p id="statusText">Geri bildiriminiz başarıyla kaydedildi.</p>
+    </div>
+
+    <div class="footer" id="limitInfo">Günlük değerlendirme hakkı: 2 / cihaz</div>
+  </div>
+
+  <script>
+    // 1. BURAYA GOOGLE APPS SCRIPT WEB APP URL'NİZİ YAPIŞTIRIN:
+    const SCRIPT_URL = "BURAYA_WEB_APP_URL_YAPISTIRIN";
+    const MAX_DAILY_VOTES = 2; // Bir telefondan günde en fazla 2 oy
+
+    // URL'den ?alan=WC-01 parametresini al
+    const params = new URLSearchParams(window.location.search);
+    const alanKodu = (params.get("alan") || "WC-01").toUpperCase();
+    document.getElementById("areaBadge").textContent = "Alan Kodu: " + alanKodu;
+
+    // Cihaz kimliği ve günlük limit kontrolü
+    function getDeviceId() {
+      let id = localStorage.getItem("dhmi_device_id");
+      if (!id) {
+        id = "dev-" + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+        localStorage.setItem("dhmi_device_id", id);
+      }
+      return id;
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function getDailyRecord() {
+      const today = getTodayStr();
+      const raw = JSON.parse(localStorage.getItem("dhmi_vote_limit") || "{}");
+      if (raw.date !== today) return { date: today, count: 0 };
+      return raw;
+    }
+
+    function showStatus(icon, title, text) {
+      document.getElementById("formSection").style.display = "none";
+      const box = document.getElementById("statusBox");
+      document.getElementById("statusIcon").textContent = icon;
+      document.getElementById("statusTitle").textContent = title;
+      document.getElementById("statusText").textContent = text;
+      box.classList.add("show");
+    }
+
+    // Sayfa açıldığında günlük limit dolmuş mu kontrol et
+    const initialRec = getDailyRecord();
+    if (initialRec.count >= MAX_DAILY_VOTES) {
+      showStatus("⏳", "Günlük Değerlendirme Limitine Ulaşıldı", "Bu cihazdan bugün en fazla " + MAX_DAILY_VOTES + " değerlendirme yapılabilmektedir. İlginiz için teşekkür ederiz.");
+    }
+
+    let selectedScore = null;
+    const selectedIssues = new Set();
+
+    document.querySelectorAll(".rate-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".rate-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedScore = parseInt(btn.dataset.val, 10);
+        document.getElementById("submitBtn").disabled = false;
+
+        // 1, 2 veya 3 puan seçilirse sorun etiketlerini öne çıkar
+        const issuesBox = document.getElementById("issuesBox");
+        if (selectedScore <= 3) {
+          issuesBox.classList.add("show");
+        } else {
+          issuesBox.classList.remove("show");
+        }
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const val = chip.dataset.issue;
+        if (selectedIssues.has(val)) {
+          selectedIssues.delete(val);
+          chip.classList.remove("selected");
+        } else {
+          selectedIssues.add(val);
+          chip.classList.add("selected");
+        }
+      });
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const rec = getDailyRecord();
+      if (rec.count >= MAX_DAILY_VOTES) {
+        showStatus("⏳", "Günlük Limit Doldu", "Bugün bu cihazdan daha fazla oy gönderemezsiniz.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Gönderiliyor...";
+
+      const payload = {
+        alanKodu: alanKodu,
+        puan: selectedScore,
+        sorunlar: Array.from(selectedIssues).join(", "),
+        not: document.getElementById("noteInput").value.trim(),
+        deviceId: getDeviceId()
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === "limit_exceeded") {
+          localStorage.setItem("dhmi_vote_limit", JSON.stringify({ date: getTodayStr(), count: MAX_DAILY_VOTES }));
+          showStatus("⏳", "Günlük Limit Doldu", "Bu cihaz için günlük maksimum oy sınırına ulaşıldı.");
+          return;
+        }
+
+        // Tarayıcı sayacını artır
+        localStorage.setItem("dhmi_vote_limit", JSON.stringify({
+          date: getTodayStr(),
+          count: rec.count + 1
+        }));
+
+        showStatus("✅", "Değerlendirmeniz İletildi!", "Gaziantep Havalimanı hijyen kalitesine katkınız için teşekkür eder, iyi uçuşlar dileriz.");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Değerlendirmeyi Gönder";
+        alert("Bağlantı hatası oluştu, lütfen tekrar deneyin.");
+      }
+    });
+  </script>
+</body>
+</html>
